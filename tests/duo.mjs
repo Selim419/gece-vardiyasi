@@ -1,5 +1,6 @@
 // Host and one guest: joining, state agreement, the same item grabbed at once, guest work, late join, leaving.
 export default async ({ T: [a, b], sl, tab }) => { const ok = (n, v, x = '') => console.log(v ? 'ok  ' : 'BAD ', n, x), J = o => JSON.stringify(o);
+  for (let i = 0; i < 120 && !(await Promise.all([a, b].map(t => t.ev('game.refined')))).every(Boolean); i++) await sl(400); // detailed models load in the background and would skew the timings
   await a.ev("document.getElementById('nm').value='Ali';await game.host()"); const code = await a.ev('game.G.room?.code ?? document.getElementById("err").textContent'); ok('room', /^[A-Z0-9]{6}$/.test(code), code);
   await b.ev(`document.getElementById('nm').value='Veli';await game.join('${code}')`); await sl(500); ok('lobby', await b.ev('game.state') === 'lobby' && await a.ev('game.G.players.size') === 2, await b.ev('document.getElementById("err").textContent'));
   await a.ev('game.save.run.up={};game.begin(5,{up:{}});game.G.night=null;game.plant.next=1e9;1'); await sl(1200); ok('started', await b.ev('game.state') === 'play', J(await b.ev('[game.G.id,game.G.shift,game.G.crew,game.plant.cfg.quota]')));

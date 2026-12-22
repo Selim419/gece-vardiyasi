@@ -14,4 +14,4 @@ Oyna: https://selim419.github.io/gece-vardiyasi/
 `node tests/plant.mjs`, `node tests/fusion.mjs`, `node tests/events.mjs`, `node --test tests/net.test.mjs`. Tarayıcı testleri: `node tests/tabs.mjs tests/duo.mjs 2`, `node tests/tabs.mjs tests/crew.mjs 4`, `node tests/tabs.mjs tests/solo.mjs 2`.
 
 ## Kaynaklar
-three.js ve PeerJS (MIT, lisansları `lib/` içinde). Modeller `blender/` altındaki betiklerle üretildi. Bütün sesler ve müzik kodla üretilir.
+three.js ve PeerJS (MIT, lisansları `lib/` içinde). Hızlı açılış modelleri (`models/`) `blender/` altındaki betiklerle, ayrıntılı modeller (`models/hd/`) yine Blender'da bu oyun için üretildi. Bütün sesler ve müzik kodla üretilir.

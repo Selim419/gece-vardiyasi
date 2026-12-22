@@ -10,8 +10,11 @@ export const custom = {}; // kind -> builder(group), filled when Blender models 
 export const heldBy = who => G.items.find(i => i.owner === who), byId = id => G.items.find(i => i.id === id);
 export function item(kind, x, y, z, o = {}) {
   const g = group(), [L, r] = KIND[kind], it = { id: o.id ?? nid++, kind, g, L, r, a: V(x, y, z), b: V(x, y + L, z), pa: V(), pb: V(), ta: V(), tb: V(), hp: 1, life: 1, owner: null, hot: false, safe: 0, ...o }; it.pa.copy(it.a); it.pb.copy(it.b); it.ta.copy(it.a); it.tb.copy(it.b);
-  if (kind === 'rod') { part(g, cyl(.062, .86), '#8f9690', 0, 0, 0, { m: .8, r: .3 }); it.core = part(g, cyl(.066, .5), '#142016', 0, -.02, 0, { r: .3, e: '#000' }); for (const y of [-.25, 0, .22]) part(g, cyl(.074, .05), '#c98a10', 0, y, 0, { r: .4 }); part(g, cyl(.045, .12, .075), '#c06a1a', 0, -.49, 0); part(g, cyl(.075, .1, .05), '#c06a1a', 0, .47, 0); part(g, tor(.05, .014), '#ddd', 0, .55, 0, { m: .8, r: .3 }); }
-  else if (custom[kind]) custom[kind](g);
+  shape(it); G.items.push(it); return it; }
+export function redress(kind) { for (const it of G.items) if (it.kind === kind) { it.g.traverse(o => { if (o.isMesh && !o.userData.shared) { o.geometry.dispose(); o.material.dispose(); } }); it.g.clear(); it.g.scale.setScalar(1); it.core = null; shape(it); } }
+function shape(it) { const { g, kind } = it;
+  if (custom[kind]) { const m = custom[kind](g); if (kind === 'rod') m.getObjectByName('core')?.traverse(o => { if (o.isMesh) it.core = o; }); }
+  else if (kind === 'rod') { part(g, cyl(.062, .86), '#8f9690', 0, 0, 0, { m: .8, r: .3 }); it.core = part(g, cyl(.066, .5), '#142016', 0, -.02, 0, { r: .3, e: '#000' }); for (const y of [-.25, 0, .22]) part(g, cyl(.074, .05), '#c98a10', 0, y, 0, { r: .4 }); part(g, cyl(.045, .12, .075), '#c06a1a', 0, -.49, 0); part(g, cyl(.075, .1, .05), '#c06a1a', 0, .47, 0); part(g, tor(.05, .014), '#ddd', 0, .55, 0, { m: .8, r: .3 }); }
   else if (kind === 'fuse') { part(g, cyl(.036, .13), '#e9e2cc', 0, 0, 0, { r: .25 }); for (const s of [-1, 1]) part(g, cyl(.04, .035), '#c9a45a', 0, s * .06, 0, { m: .9, r: .25 }); }
   else if (kind === 'ext') { part(g, cyl(.085, .4), '#b3200f', 0, -.03, 0, { r: .28 }); part(g, ball(.085), '#b3200f', 0, .17, 0, { r: .28 }); part(g, cyl(.03, .09), '#222', 0, .27, 0); part(g, box(.05, .03, .17), '#222', 0, .32, .04); part(g, tor(.1, .014, 8, 18, 3), '#161616', .08, .2, 0); part(g, cyl(.0865, .12), '#e8e0c8'); }
   else if (kind === 'capd' || kind === 'capt') { const c = kind === 'capd' ? '#2f8fa8' : '#c9571c'; part(g, cyl(.06, .26), '#c9ccc4', 0, 0, 0, { m: .8, r: .25 }); part(g, cyl(.064, .1), c, 0, 0, 0, { r: .3 }); for (const s of [-1, 1]) part(g, cyl(.07, .03), '#30383a', 0, s * .13, 0, { m: .6 }); }
@@ -19,8 +22,7 @@ export function item(kind, x, y, z, o = {}) {
   else if (kind === 'crate') { part(g, box(.62, .56, 1.12), '#7a5a35', 0, 0, 0, { r: .8 }); for (const z of [-.45, 0, .45]) part(g, box(.66, .6, .07), '#3c4442', 0, 0, z, { m: .6 }); for (const z of [-.6, .6]) part(g, tor(.09, .018), '#c9ccc4', 0, .05, z, { m: .8 }); }
   else if (kind === 'box') { part(g, box(.62, .32, .2, .04), '#2c3331', 0, 0, 0, { r: .4 }); for (const s of [-1, 1]) { const m = part(g, cyl(.11, .02), '#0d0f0e', s * .17, 0, .1, { r: .6 }); m.rotation.x = Math.PI / 2; } part(g, box(.14, .08, .02), '#ffa53a', 0, .06, .1, { e: '#5a2c00' }); part(g, tor(.2, .013, 8, 18, 3.1416), '#c9ccc4', 0, .16, 0, { m: .8 }); }
   else if (kind === 'cake') { part(g, cyl(.17, .1), '#f0dcc0', 0, 0, 0, { r: .8 }); part(g, cyl(.175, .03), '#c9571c', 0, .05, 0, { r: .4 }); part(g, cyl(.012, .1), '#efe6cf', 0, .11, 0); part(g, ball(.015), '#fff', 0, .175, 0, { e: '#ffb040' }); }
-  else part(g, cyl(.04, .09, .045), '#efe6cf');
-  G.items.push(it); return it; }
+  else part(g, cyl(.04, .09, .045), '#efe6cf'); }
 export function remove(it) { S.remove(it.g); it.g.traverse(o => { if (o.isMesh && !o.userData.shared) { o.geometry.dispose(); o.material.dispose(); } }); const i = G.items.indexOf(it); if (i >= 0) G.items.splice(i, 1); }
 export const clearItems = () => { for (const it of [...G.items]) remove(it); };
 // ---- Knocks. The simulating side notices them; the host decides what they mean.
