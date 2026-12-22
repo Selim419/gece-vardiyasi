@@ -11,6 +11,8 @@ Oyna: https://selim419.github.io/gece-vardiyasi/
 `node tests/serve.mjs` ve ardından http://127.0.0.1:8782
 
 ## Testler
+Her yayından önce `node tests/stamp.mjs` çalıştır: dosya adreslerine sürüm ekler, tarayıcı eski dosyayı yenisiyle karıştıramaz.
+
 `node tests/plant.mjs`, `node tests/fusion.mjs`, `node tests/events.mjs`, `node --test tests/net.test.mjs`. Tarayıcı testleri: `node tests/tabs.mjs tests/duo.mjs 2`, `node tests/tabs.mjs tests/crew.mjs 4`, `node tests/tabs.mjs tests/solo.mjs 2`.
 
 ## Kaynaklar
