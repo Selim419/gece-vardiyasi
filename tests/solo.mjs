@@ -1,0 +1,2 @@
+// Bot plays whole shifts alone, several windows at once. GV_SHIFTS="0,1,parts"
+export default async ({ T }) => { const L = (process.env.GV_SHIFTS || '0,1').split(','); await Promise.all(T.map(async (t, i) => { const up = process.env.GV_UP ? 'Object.assign(game.save.run.up,' + process.env.GV_UP + ');' : ''; const r = await t.ev(`;window.UP=${process.env.GV_UP || '{}'};const m=await import('/bot.js');return await m.play(${L[i] === 'parts' ? "'parts'" : L[i]},true,window.UP)`); console.log(L[i], JSON.stringify(r)); })); };

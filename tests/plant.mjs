@@ -1,0 +1,11 @@
+import { Plant, SHIFTS } from '../plant.js';
+// One worker: each job is (walk + work) seconds; the desk can only be used while standing in the control room.
+export function run(shift, slow, seed) { let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, p = new Plant(shift, {}, rnd), dt = .1; let left = 0, job = null, desk = 6 * slow, look = 0;
+  while (!p.end) { p.step(dt); p.ev.length = 0; if (job) { if ((left -= dt) <= 0) { job(); job = null; desk = 7 * slow; } continue; }
+    const go = (t, f) => { left = t * slow; job = f; }, bad = p.slots.findIndex(q => !q || !q.life), fire = p.fires.findIndex(Boolean), leak = p.leaks.indexOf(true);
+    if (!p.power) go(28, () => { p.fuses.fill(true); p.lever(); }); else if (fire >= 0) go(16, () => { p.fires[fire] = 0; }); else if (leak >= 0) go(16, () => { p.leaks[leak] = false; });
+    else if (desk > 0) desk -= dt; else { if ((look -= dt) < 0) { look = .8 * slow; if (p.ring) p.answer(); if (p.temp > 470) p.setPump(1); else if (p.temp < 260 && p.P > 200) p.setPump(-1); if (p.temp > 600) p.setCtrl(-2); else if (p.out < p.demand * .93 && p.temp < 500) p.setCtrl(1); else if (p.out > p.demand * 1.12) p.setCtrl(-1); }
+      if (bad >= 0 && Math.abs(p.temp - 370) < 130 && p.t > 25) go(22, () => { p.buyRod(); p.slots[bad] = { life: 1 }; }); } }
+  return p; }
+for (const slow of [.8, 1.2, 1.8]) console.log('slowness', slow, SHIFTS.map((c, i) => { const R = Array.from({ length: 60 }, (_, k) => run(i, slow, 77 + k * 991)), n = e => R.filter(p => p.end === e).length; return `S${i + 1} win${n('win')} poor${n('poor')} melt${n('meltdown')} net${(R.reduce((a, p) => a + p.net, 0) / 60).toFixed(0)}/${c.quota}`; }).join(' | '));
+{ const p = new Plant(0); p.next = 1e9; const hold = n => { for (let i = 0; i < n; i++) { p.demand = p.want = 1200; p.slots = p.slots.map(() => ({ life: .8 })); p.step(.1); p.t = 0; p.core = 100; p.end = null; } }; for (const [c, w] of [[4, 2], [6, 2], [6, 4], [8, 3], [8, 5], [10, 5]]) { p.ctrl = c; p.pump = w; hold(900); console.log('ctrl', c, 'pump', w, 'P', p.P | 0, 'T', p.temp | 0, 'out', p.out | 0); } p.ctrl = 6; p.pump = 3; hold(900); const T0 = p.temp; p.main = false; let t = 0; while (p.temp < 700 && t < 200) hold(1), t += .1; console.log('blackout from', T0 | 0, 'C reaches 700C in', t.toFixed(0), 's'); }

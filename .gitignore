@@ -1,0 +1,6 @@
+node_modules/
+__pycache__/
+*.blend
+*.blend1
+blender/preview/
+INTERFACES.md
